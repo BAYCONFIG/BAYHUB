@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -269,13 +270,33 @@ local function renderPlaceMenu(menu)
 end
 
 local placeMenus = script:FindFirstChild("PlaceMenus")
-if placeMenus and placeMenus:IsA("ModuleScript") then
+local hasPlaceMenus = placeMenus and placeMenus:IsA("ModuleScript")
+local menu
+if hasPlaceMenus then
 	local getMenu = require(placeMenus)
-	local menu = getMenu(game.PlaceId)
-	if menu then
-		renderPlaceMenu(menu)
-	end
+	menu = getMenu(game.PlaceId)
+elseif RunService:IsStudio() then
+	menu = {
+		Title = "Travel",
+		Entries = {
+			{ Title = "Lobby", Description = "Meet up before heading out." },
+			{ Title = "Main World", Description = "Explore the world and visit the quest board." },
+		},
+	}
 end
+
+if not menu then
+	local setupMessage = if hasPlaceMenus
+		then "Set this Place ID in the PlaceMenus ModuleScript."
+		else "Add the PlaceMenus ModuleScript under VioletPanel to enable Place-specific menus."
+	menu = {
+		Title = PANEL_TITLE,
+		Entries = {
+			{ Title = "Menu setup", Description = setupMessage },
+		},
+	}
+end
+renderPlaceMenu(menu)
 
 local launcher = makeButton(
 	"TogglePanel", root, LAUNCHER_SIZE, UDim2.new(1, -EDGE_PADDING, 0.5, 0), Vector2.new(1, 0.5),
