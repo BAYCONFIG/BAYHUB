@@ -132,7 +132,7 @@ round(emblem, 11)
 gradient(emblem, 50, Color3.fromRGB(126, 68, 199), Color3.fromRGB(65, 32, 111))
 diamondIcon(emblem)
 
-create("TextLabel", dragArea, {
+local title = create("TextLabel", dragArea, {
 	Name = "Title",
 	Position = UDim2.fromOffset(57, 0),
 	Size = UDim2.new(1, -61, 1, 0),
@@ -197,6 +197,85 @@ local body = create("Frame", panel, {
 round(body, 14)
 gradient(body, 28, Color3.fromRGB(27, 18, 40), Color3.fromRGB(15, 13, 23))
 outline(body, Color3.fromRGB(143, 91, 204), 0.68)
+
+local function renderPlaceMenu(menu)
+	title.Text = menu.Title
+
+	local list = create("ScrollingFrame", body, {
+		Name = "Menu",
+		Position = UDim2.fromOffset(9, 9),
+		Size = UDim2.new(1, -18, 1, -18),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.fromOffset(0, 0),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = Color3.fromRGB(166, 107, 235),
+	})
+	create("UIListLayout", list, {
+		Padding = UDim.new(0, 8),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	})
+
+	for index, entry in ipairs(menu.Entries) do
+		local card = create("Frame", list, {
+			Name = "Entry" .. index,
+			Size = UDim2.new(1, -8, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundColor3 = Color3.fromRGB(34, 23, 52),
+			BorderSizePixel = 0,
+			LayoutOrder = index,
+		})
+		round(card, 10)
+		outline(card, Color3.fromRGB(127, 77, 192), 0.65)
+		create("UIPadding", card, {
+			PaddingTop = UDim.new(0, 8),
+			PaddingBottom = UDim.new(0, 8),
+			PaddingLeft = UDim.new(0, 10),
+			PaddingRight = UDim.new(0, 10),
+		})
+		create("UIListLayout", card, {
+			Padding = UDim.new(0, 3),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		})
+		create("TextLabel", card, {
+			Name = "EntryTitle",
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			Font = Enum.Font.GothamBold,
+			Text = entry.Title,
+			TextColor3 = lilac,
+			TextSize = 14,
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			LayoutOrder = 1,
+		})
+		create("TextLabel", card, {
+			Name = "Description",
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			Font = Enum.Font.Gotham,
+			Text = entry.Description,
+			TextColor3 = Color3.fromRGB(184, 168, 205),
+			TextSize = 12,
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			LayoutOrder = 2,
+		})
+	end
+end
+
+local placeMenus = script:FindFirstChild("PlaceMenus")
+if placeMenus and placeMenus:IsA("ModuleScript") then
+	local getMenu = require(placeMenus)
+	local menu = getMenu(game.PlaceId)
+	if menu then
+		renderPlaceMenu(menu)
+	end
+end
 
 local launcher = makeButton(
 	"TogglePanel", root, LAUNCHER_SIZE, UDim2.new(1, -EDGE_PADDING, 0.5, 0), Vector2.new(1, 0.5),
